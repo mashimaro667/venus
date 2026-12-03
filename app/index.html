@@ -14,7 +14,7 @@
 <meta name="theme-color" content="#7a1350">
 <meta name="format-detection" content="telephone=no">
 <meta name="robots" content="noindex, nofollow">
-<script src="web.js?v=2.3.6"></script>
+<script src="web.js?v=2.4.0"></script>
 <style>
 /* 화면 모드: html 의 data-theme (light/dark) 로 바꾼다. 자동이면 휴대폰 설정을 따른다 (applyTheme) */
 :root{--bg:#f4f5f8;--card:#fff;--text:#1d2230;--sub:#6b7280;--line:#e5e7eb;--accent:#3b4a8c;--link:#3b4a8c;--accent2:#c08a2e;--ok:#1f8a4c;--tr:#3b4a8c;--vu:#b2721f;--rc:#2a8a74;--call:#2e9d5b;--miss:#c4483b;color-scheme:light}
@@ -34,7 +34,7 @@ main{padding:16px;max-width:760px;margin:0 auto}
 .kinds{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .kind{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 16px;text-align:left;color:var(--text);font-size:20px;font-weight:700}
 .kind small{display:block;font-size:15px;font-weight:400;color:var(--sub);margin-top:8px}
-.kind.tr{border-top:5px solid var(--tr)} .kind.vu{border-top:5px solid var(--vu)} .kind.rc{border-top:5px solid var(--rc)}
+.kind.tr{border-top:5px solid var(--tr)} .kind.vu{border-top:5px solid var(--vu)} .kind.rc{border-top:5px solid var(--rc)} .kind.ss{border-top:5px solid #b4457a} .kind.cl{border-top:5px solid #6a4fb8}   /* 2.4.0 상생 · 커리어랩 */
 .kinds.three{grid-template-columns:1fr 1fr 1fr;gap:8px} .kinds.three .kind{padding:20px 6px;font-size:18px}   /* 2.0.1 고객관리: 이관고객 · 밸류업 · 리쿠르팅 */
 .row{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
 .btn{flex:1;min-width:140px;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:12px;padding:14px;font-size:16px}
@@ -88,7 +88,11 @@ ul.pickl li{padding:11px 12px;gap:10px} ul.pickl li input{width:22px;height:22px
 .meta{color:var(--sub);font-size:15px}
 .preview{white-space:pre-wrap;line-height:1.6;font-size:16px}
 .tag{display:inline-block;font-size:13px;padding:2px 8px;border-radius:999px;color:#fff;margin-left:6px;vertical-align:middle}
-.tag.tr{background:var(--tr)} .tag.vu{background:var(--vu)} .tag.rc{background:var(--rc)}
+.tag.tr{background:var(--tr)} .tag.vu{background:var(--vu)} .tag.rc{background:var(--rc)} .tag.ss{background:#b4457a} .tag.cl{background:#6a4fb8}
+.btn.sv{background:#2f7fb8;border-color:#2f7fb8} .btn.pre{background:#b4457a;border-color:#b4457a} .btn.day{background:#6a4fb8;border-color:#6a4fb8}   /* 2.4.0 설문링크 · 사전안내 · 당일안내 */
+.photos{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px} .photos .ph{position:relative;width:86px;height:86px;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+.photos .ph img{width:100%;height:100%;object-fit:cover} .photos .ph button{position:absolute;top:2px;right:2px;border:0;border-radius:50%;width:24px;height:24px;background:rgba(0,0,0,.6);color:#fff;font-size:14px;line-height:24px;padding:0}
+.tabs.four{grid-template-columns:repeat(4,1fr)} .tabs.four button{font-size:15px}
 label{display:block;font-weight:700;margin:14px 0 6px}
 label.off{opacity:.4}
 .search:disabled{opacity:.45;background:var(--bg)}
@@ -188,7 +192,11 @@ header h1,.back{color:#ffe28a}
 
 <script>
 // ---------- 저장 (휴대폰 안 앱 데이터) ----------
-const KINDS = {tr:'이관고객', vu:'밸류업', rc:'리쿠르팅'};
+const KINDS = {tr:'이관고객', vu:'밸류업', rc:'리쿠르팅', ss:'상생', cl:'커리어랩'};
+// 상생 · 커리어랩 (2.4.0, 2026-12-03 지시): 문자 보내기 · 전화 걸기, 기록은 부재중 · 통화완료 · 설문링크 · 사전안내 · 당일안내.
+// 설문링크·사전안내·당일안내는 문자로 보내고 문구는 [문자 문구]에서 따로 고친다. 사전안내는 미리 올려 둔 사진을 함께 보낸다 (안드로이드 앱만)
+const MSG_KINDS = ['ss','cl'];
+const isMsgKind = k => MSG_KINDS.includes(k);
 // 리쿠르팅 (2.0.1, 2026-10-13 지시): 분류 = 리쿠 / DB / 상생 / 잡사 / 직접 입력. 연락처 이름 끝에는 '이관·밸류업' 대신 이 분류가 붙는다
 const RC_GROUPS = ['리쿠','DB','상생','잡사'];
 // 이관 분류 (2.0.7, 2026-10-14 지시): 직접 추가에서 본사관심 / 해촉FC 중 고르기 (PC 앱 명단도 같은 이름)
@@ -210,6 +218,10 @@ const DEFAULT_TPL = {
   tr:  {hon:'님', head:'안녕하세요.', body:'(이관고객님께 드릴 내용을 [문자 문구]에서 적어 주세요)', tail:'', appt:'{날짜} {시간}에 {장소}에서 뵙겠습니다.', re:DEFAULT_RE},
   vu:  {hon:'님', head:'안녕하세요.', body:'(밸류업 고객님께 드릴 내용을 [문자 문구]에서 적어 주세요)', tail:'', appt:'{날짜} {시간}에 {장소}에서 뵙겠습니다.', re:DEFAULT_RE},
   rc:  {hon:'님', head:'안녕하세요.', body:'(리쿠르팅 대상께 드릴 내용을 [문자 문구]에서 적어 주세요)', tail:'', appt:'{날짜} {시간}에 {면접관}과 면접이 있습니다.', re:DEFAULT_RE},
+  ss:  {hon:'님', head:'안녕하세요.', body:'(상생 대상께 드릴 내용을 [문자 문구]에서 적어 주세요)', tail:'', appt:'', re:DEFAULT_RE,
+        sv:'아래 설문에 응답 부탁드립니다.\n(설문 링크)', pre:'(사전안내 문구를 [문자 문구]에서 적어 주세요)', day:'(당일안내 문구를 [문자 문구]에서 적어 주세요)'},
+  cl:  {hon:'님', head:'안녕하세요.', body:'(커리어랩 대상께 드릴 내용을 [문자 문구]에서 적어 주세요)', tail:'', appt:'', re:DEFAULT_RE,
+        sv:'아래 설문에 응답 부탁드립니다.\n(설문 링크)', pre:'(사전안내 문구를 [문자 문구]에서 적어 주세요)', day:'(당일안내 문구를 [문자 문구]에서 적어 주세요)'},
   appt:{hon:'님', head:'안녕하세요.', body:'{날짜} {시간}에 {장소}에서 뵙겠습니다.', tail:'감사합니다.'},
   // 광고DB 보장분석 신청자 (2.2.0, 2026-10-22 지정 문구). 약속안내 탭 없음
   ba:  {hon:'님', head:'', body:'', tail:'', appt:''}};
@@ -595,6 +607,8 @@ function home(){
       <button class="kind tr" onclick="show(()=>list('tr'))">이관고객<small>${n('tr')}명</small></button>
       <button class="kind vu" onclick="show(()=>list('vu'))">밸류업<small>${n('vu')}명</small></button>
       <button class="kind rc" onclick="show(()=>list('rc'))">리쿠르팅<small>${n('rc')}명</small></button>
+      <button class="kind ss" onclick="show(()=>list('ss'))">상생<small>${n('ss')}명</small></button>
+      <button class="kind cl" onclick="show(()=>list('cl'))">커리어랩<small>${n('cl')}명</small></button>
     </div>
     <div class="homebar">
       <button class="btn" onclick="show(()=>addForm())">고객 직접 추가</button>
@@ -816,7 +830,8 @@ function detail(i){
 // 부재중: 1·2·3시간 뒤 또는 정한 시각에 '다시 전화' 휴대폰 알림 (고객마다 하나, 새로 걸면 바뀜. 통화완료를 적으면 꺼짐)
 // 약속: 날짜·시간·장소 → [저장] [캘린더] [문자] 버튼을 따로 누른다 (1.16.0, 그 전엔 저장 → 캘린더 → 문자가 이어졌음)
 let records = load('records', {});   // 번호 → [{type:'miss'|'call'|'appt'|'no', at:'yyyy-mm-dd hh:mm', remindAt:밀리초, off, memo, date:'yyyy-mm-dd', time:'hh:mm', place}]
-const RN = {miss:'부재중', call:'통화완료', appt:'약속', re:'재접촉', no:'거절'}, RI = {miss:'📵', call:'✅', appt:'📅', re:'💬', no:'🚫'};   // 거절 2.3.5, 재접촉 2.3.6
+const RN = {miss:'부재중', call:'통화완료', appt:'약속', re:'재접촉', no:'거절', sv:'설문링크', pre:'사전안내', day:'당일안내'}, RI = {miss:'📵', call:'✅', appt:'📅', re:'💬', no:'🚫', sv:'📋', pre:'📨', day:'📢'};   // 거절 2.3.5, 재접촉 2.3.6, 설문링크·사전안내·당일안내 2.4.0
+const MSG_RECS = ['re','sv','pre','day'];   // 문자를 보내는 기록 (보낸 문자 저장, [다시 보내기])
 const REC = Object.fromEntries(Object.keys(RN).map(k=>[k, RI[k]+' '+RN[k]]));
 // 리쿠르팅 (2.0.3, 2026-10-13 지시): 약속 대신 CIS · TS. 기록은 약속(appt)과 같고 iv:'cis'|'ts'를 붙인다
 // 문구의 {면접관} 자리: CIS = 부지점장님, TS = 본부장님. 리쿠르팅은 장소·링크를 쓰지 않는다
@@ -841,20 +856,25 @@ function recordCard(i){
   const c = customers[i], p = pendingRemind(c);
   const hist = recsOf(c).map((r,k)=>({...r,k})).reverse();
   return `<div class="card" style="margin-top:14px"><div class="meta" style="margin-bottom:8px">기록</div>
-    <div class="rec3${c.kind==='rc' ? ' six' : ' five'}"><button class="btn miss" onclick="recMiss(${i})">부재중</button>
+    ${isMsgKind(c.kind) ? `<div class="rec3 five"><button class="btn miss" onclick="recMiss(${i})">부재중</button>
+      <button class="btn done" onclick="recCall(${i})">통화완료</button>
+      <button class="btn sv" onclick="recMsg(${i},'sv')">설문링크</button>
+      <button class="btn pre" onclick="recMsg(${i},'pre')">사전안내</button>
+      <button class="btn day" onclick="recMsg(${i},'day')">당일안내</button></div>` :
+    `<div class="rec3${c.kind==='rc' ? ' six' : ' five'}"><button class="btn miss" onclick="recMiss(${i})">부재중</button>
       <button class="btn done" onclick="recCall(${i})">통화완료</button>
       ${c.kind==='rc' ? `<button class="btn appt" onclick="show(()=>apptForm(${i},true,'cis'))">CIS</button>
       <button class="btn ts" onclick="show(()=>apptForm(${i},true,'ts'))">TS</button>`
       : `<button class="btn appt" onclick="show(()=>apptForm(${i},true))">약속</button>`}
       <button class="btn re" onclick="recRe(${i})">재접촉</button>
-      <button class="btn no" onclick="recNo(${i})">거절</button></div>
+      <button class="btn no" onclick="recNo(${i})">거절</button></div>`}
     ${p?`<div class="remind"><span>⏰ ${esc(whenLabel(p.remindAt))}에 다시 전화 알림</span><button onclick="offRemind(${i})">알림 끄기</button></div>`:''}
     ${hist.length?`<ul class="hist">${hist.map(r=>`<li><span class="when">${esc(r.at.slice(5).replace('-','/'))}</span>${recLabel(r)}
       ${r.type==='miss' && r.remindAt?`<span class="meta"> · ⏰ ${esc(whenLabel(r.remindAt))}${r.off?' (꺼짐)':''}</span>`:''}
       ${r.type==='appt'?`<span class="memo">${esc(apptDate(r.date))} ${esc(apptTime(r.time))}${r.place?' · '+esc(r.place):''}${r.link?'<br>🔗 '+esc(r.link):''}</span>`:''}
       ${r.memo?`<span class="memo">${esc(r.memo)}</span>`:''}
-      ${r.type==='re' && r.msg?`<span class="memo">${esc(r.msg.length>60 ? r.msg.slice(0,60)+'…' : r.msg)}</span>`:''}
-      <div class="acts">${r.type==='appt'?`<button onclick="apptCal(${i},${r.k})">캘린더</button><button onclick="apptSms(${i},${r.k})">약속 문자</button>`:''}${r.type==='re'?`<button onclick="reSms(${i},${r.k})">다시 보내기</button>`:''}
+      ${MSG_RECS.includes(r.type) && r.msg?`<span class="memo">${esc(r.msg.length>60 ? r.msg.slice(0,60)+'…' : r.msg)}${r.photos?` · 🖼 사진 ${r.photos}장`:''}</span>`:''}
+      <div class="acts">${r.type==='appt'?`<button onclick="apptCal(${i},${r.k})">캘린더</button><button onclick="apptSms(${i},${r.k})">약속 문자</button>`:''}${MSG_RECS.includes(r.type)?`<button onclick="reSms(${i},${r.k})">다시 보내기</button>`:''}
         <button class="x" onclick="delRec(${i},${r.k})">지우기</button></div></li>`).join('')}</ul>`
       :'<p class="note" style="margin:10px 0 0">아직 기록이 없습니다.</p>'}</div>`;
 }
@@ -920,9 +940,42 @@ function recRe(i){
 }
 function reSms(i, k){
   const c = customers[i], r = recsOf(c)[k]; if(!r) return;
+  if(r.type==='pre' && r.photos && photosOf(keyFor(c)).length){ sendWithPhotos(c, r.msg); return; }   // 2.4.0 사전안내는 사진도 다시
   const ok = window.Android ? Android.openSms(c.phone, r.msg || reText(c)) : (toast(r.msg || reText(c)), true);
   if(!ok) toast('문자 앱을 열지 못했습니다');
 }
+// ---------- 설문링크 · 사전안내 · 당일안내 (2.4.0, 2026-12-03 지시: 상생 · 커리어랩) ----------
+// 재접촉처럼 그 고객 문구의 칸(sv/pre/day)으로 채운 문자를 띄우고(이 고객만 고칠 수 있음) [문자 보내기] = 기록 + 문자 앱 열기.
+// 사전안내는 [문자 문구]에서 올려 둔 사진을 함께 보낸다: 안드로이드 앱이 기본 문자 앱을 사진·문구·받는 사람이 채워진 채로 연다 (MMS, 전송은 사용자)
+function msgText(c, t){ const p = tplOf(keyFor(c)); return composeTpl({...p, body:p[t] ?? ''}, c.name); }
+// 사진은 앱 안(files/mms/<문구키>_pre/)에 두고, 목록은 화면 쪽에 따로 적어 둔다 (지운 파일이 목록에 남지 않게 앱에서 다시 읽음)
+function photosOf(key){ if(!(window.Android && Android.listPhotos)) return []; try{ return JSON.parse(Android.listPhotos(photoSlot(key))) || []; }catch(e){ return []; } }
+const photoSlot = key => key.replace(/[^\w가-힣]/g,'_') + '_pre';
+function sendWithPhotos(c, msg){
+  const ok = Android.openMms(c.phone, msg, photoSlot(keyFor(c)));
+  if(ok) return true;
+  toast('사진을 붙여 문자 앱을 열지 못했습니다. 문구만 보냅니다');
+  return Android.openSms(c.phone, msg);
+}
+function recMsg(i, t){
+  const c = customers[i], n = t==='pre' ? photosOf(keyFor(c)).length : 0;
+  const note = t==='pre' ? (n ? ` 사진 ${n}장을 함께 붙입니다.` : (window.Android && Android.openMms ? ' (올려 둔 사진이 없어 문구만 보냅니다. 사진은 [문자 문구] > 사전안내에서 올립니다.)' : ' (아이폰은 사진을 직접 붙여 주세요.)')) : '';
+  askForm(`${RN[t]} 문자를 보냅니다. 이 고객에게만 고칠 수 있습니다.${note}`, `<textarea id="m_msg" style="min-height:150px">${esc(msgText(c, t))}</textarea>`,
+    [['문자 보내기',()=>{ const msg = document.getElementById('m_msg').value.trim(); if(!msg){ toast('보낼 문자가 비어 있습니다'); return; }
+        addRec(c, n ? {type:t, msg, photos:n} : {type:t, msg});
+        const ok = n ? sendWithPhotos(c, msg) : window.Android ? Android.openSms(c.phone, msg) : (toast(msg), true);
+        toast(ok ? `${RN[t]}로 적었습니다` : `${RN[t]}로 적었지만 문자 앱을 열지 못했습니다`); detail(i); },true],['취소']]);
+}
+// 사전안내 사진 관리 (문구 편집 화면): [사진 추가] → 휴대폰 사진 고르기(여러 장) → 앱 안에 복사. ✕로 지움
+function drawPhotos(){
+  const box = document.getElementById('t_photos'); if(!box) return;
+  const slot = photoSlot(window._tplKey), list = photosOf(window._tplKey);
+  box.innerHTML = list.map(n=>`<div class="ph"><img src="content://com.hanho.jupiter.files/${encodeURIComponent(slot)}/${encodeURIComponent(n)}" alt=""><button onclick="delPhoto(${esc(JSON.stringify(n))})">✕</button></div>`).join('')
+    || '<p class="note" style="margin:0">올린 사진이 없습니다.</p>';
+}
+function addPhotos(){ if(!(window.Android && Android.pickPhotos)){ toast('안드로이드 앱에서만 사진을 올릴 수 있습니다'); return; } Android.pickPhotos(photoSlot(window._tplKey)); }
+window.onPhotosAdded = function(n){ drawPhotos(); toast(n ? `사진 ${n}장을 올렸습니다` : '사진을 올리지 못했습니다'); };
+function delPhoto(n){ ask('이 사진을 지울까요?', [['지우기',()=>{ Android.deletePhoto(photoSlot(window._tplKey), n); drawPhotos(); },true],['취소']]); }
 function delRec(i, k){
   const c = customers[i], r = recsOf(c)[k]; if(!r) return;
   ask(`${recName(r)} 기록(${r.at.slice(5).replace('-','/')})을 지울까요?`, [['지우기',()=>{
@@ -1059,7 +1112,7 @@ function cfPart(k, c){
   if(k==='name') return c.name || '';
   if(k==='year') return c.year ? String(c.year).slice(2) : '';
   if(k==='region') return c.region || '';
-  if(k==='kind') return c.kind==='ba' ? '보장분석' : c.kind==='tr' ? '이관' : c.kind==='rc' ? (groupOf(c) || '리쿠르팅') : '밸류업';   // 2.0.1: 리쿠르팅은 분류(리쿠/DB/상생/잡사/직접 입력)
+  if(k==='kind') return c.kind==='ss' ? '상생' : c.kind==='cl' ? '커리어랩' : c.kind==='ba' ? '보장분석' : c.kind==='tr' ? '이관' : c.kind==='rc' ? (groupOf(c) || '리쿠르팅') : '밸류업';   // 2.0.1: 리쿠르팅은 분류(리쿠/DB/상생/잡사/직접 입력)
   return '';
 }
 function buildContactName(slots, c){
@@ -1110,7 +1163,7 @@ function cfPreview(){ const f = window._cf; document.getElementById('cf_prev').t
 function saveCf(){ contactFmt = {mode:window._cf.mode, slots:[...window._cf.slots]}; save('contactFmt', contactFmt); toast('연락처 이름 양식을 저장했습니다'); goBack(); }
 function contactNotes(c){
   const x = String(monthOf(c)).match(/^(\d{4})-(\d{1,2})$/);
-  return [x?`유입월: ${x[1]}년 ${+x[2]}월`:'', c.kind!=='rc' && groupOf(c)?`구분: ${groupOf(c)}`:'', c.kind==='rc'?'구분: 리쿠르팅':'', c.kind==='ba'?'구분: 광고DB 보장분석':''].filter(Boolean).join('\n');
+  return [x?`유입월: ${x[1]}년 ${+x[2]}월`:'', c.kind!=='rc' && groupOf(c)?`구분: ${groupOf(c)}`:'', c.kind==='rc'?'구분: 리쿠르팅':'', isMsgKind(c.kind)?'구분: '+KINDS[c.kind]:'', c.kind==='ba'?'구분: 광고DB 보장분석':''].filter(Boolean).join('\n');
 }
 function saveContact(i){
   const c = customers[i];
@@ -1229,7 +1282,7 @@ function removeCustomer(i){
 }
 
 // ---------- 문자 문구 (1.4.0): 이관고객 / 밸류업(기본 + 분류별) → 호칭 · 머리말 · 본문 · 마무리 (+ 1.7.0 약속 칸) ----------
-function tplTitle(key){ return key==='tr' ? '이관고객 문자' : key==='rc' ? '리쿠르팅 문자' : key==='ba' ? '보장분석 문자 (광고DB)' : key==='appt' ? '약속 문자' : key==='vu' ? '밸류업 기본 문자' : '밸류업 · ' + key.slice(3); }
+function tplTitle(key){ return key==='ss' ? '상생 문자' : key==='cl' ? '커리어랩 문자' : key==='tr' ? '이관고객 문자' : key==='rc' ? '리쿠르팅 문자' : key==='ba' ? '보장분석 문자 (광고DB)' : key==='appt' ? '약속 문자' : key==='vu' ? '밸류업 기본 문자' : '밸류업 · ' + key.slice(3); }
 const firstLine = key => composeText(key, '홍길동').split('\n')[0];
 function editLetters(){
   curRoute = ['letters'];
@@ -1240,6 +1293,8 @@ function editLetters(){
       <button class="kind tr" onclick="show(()=>editTpl('tr'))">이관고객</button>
       <button class="kind vu" onclick="show(vuTpls)">밸류업고객</button>
       <button class="kind rc" onclick="show(()=>editTpl('rc'))">리쿠르팅</button>
+      <button class="kind ss" onclick="show(()=>editTpl('ss'))">상생</button>
+      <button class="kind cl" onclick="show(()=>editTpl('cl'))">커리어랩</button>
     </div>
     ${window.noAd ? '' : `<button class="btn setbtn" style="border-top:5px solid var(--vu)" onclick="show(()=>editTpl('ba'))">광고DB · 보장분석 <small>신청자에게 보내는 첫 문자</small></button>`}
     <p class="note">문구마다 [인사말] / [약속안내] / [재접촉] 탭이 있습니다${window.noAd ? '' : ' (보장분석은 인사말만)'}. 날짜·시간·장소는 약속안내 탭에서 정하고, [약속] 화면에서 고객마다 다시 고칠 수 있습니다.</p>`;
@@ -1284,7 +1339,8 @@ function editTpl(key){
     <label>호칭</label>
     <div class="namebar"><span class="lockname">🔒 고객 이름</span>${HONS.map(h=>`<button class="btn seg" id="hon_${h}" onclick="pickHon('${h}')">${h}</button>`).join('')}</div>
     <!-- 1.8.0: 인사말 / 약속안내 탭 (호칭은 두 탭이 같이 씀). 탭을 바꿔도 칸은 그대로 두고 숨기기만 해서 한 번에 저장 -->
-    <div class="tabs${key==='ba' ? ' hidden' : ''}"><button id="tab_g" onclick="tplTab('g')">${key==='rc' ? '접수' : '인사말'}</button><button id="tab_a" onclick="tplTab('a')">${key==='rc' ? '약속' : '약속안내'}</button><button id="tab_r" onclick="tplTab('r')">재접촉</button></div>
+    ${isMsgKind(key) ? `<div class="tabs four"><button id="tab_g" onclick="tplTab('g')">인사말</button><button id="tab_s" onclick="tplTab('s')">설문링크</button><button id="tab_p" onclick="tplTab('p')">사전안내</button><button id="tab_d" onclick="tplTab('d')">당일안내</button></div>`
+    : `<div class="tabs${key==='ba' ? ' hidden' : ''}"><button id="tab_g" onclick="tplTab('g')">${key==='rc' ? '접수' : '인사말'}</button><button id="tab_a" onclick="tplTab('a')">${key==='rc' ? '약속' : '약속안내'}</button><button id="tab_r" onclick="tplTab('r')">재접촉</button></div>`}
     <div id="pane_g">
       <p class="note" style="margin:8px 0 0">문자는 ${key==='rc' ? '맨 위 <b>[보험설계사 채용 상담 접수 안내]</b> 다음 줄부터 ' : ''}<b>고객 이름 + 호칭, 머리말</b> / 본문 / 마무리 순서로 이어집니다.</p>
       <!-- 1.12.1: 고객님 이름·내 이름(이름 + 직책) 자리. 마지막으로 누른 칸에 넣는다 -->
@@ -1310,18 +1366,35 @@ function editTpl(key){
       <textarea id="t_re" class="tbox" style="min-height:110px" placeholder="재접촉 문자&#10;예: 지난번에 연락드렸던 {내이름}입니다." oninput="tplPreview()">${esc(t.re ?? DEFAULT_RE)}</textarea>
       <div class="card" style="margin-top:10px"><div class="meta" style="margin-bottom:8px">재접촉 미리보기 (예: 홍길동)</div><div class="preview" id="t_rprev"></div><div class="count" id="t_rcnt"></div></div>
     </div>
+    ${isMsgKind(key) ? [['s','sv','설문링크','설문 안내와 링크&#10;예: 아래 설문에 응답 부탁드립니다. https://…'],['p','pre','사전안내','사전안내&#10;예: {내이름}입니다. 행사 안내드립니다.'],['d','day','당일안내','당일안내&#10;예: 오늘 행사 장소 안내드립니다.']].map(([x,f,label,ph])=>`
+    <!-- 2.4.0 ${label} 탭 (상생 · 커리어랩): 고객 화면 기록 [${label}]에서 보내는 문자 -->
+    <div id="pane_${x}" class="hidden">
+      <p class="note" style="margin:8px 0 0">고객 화면 기록 [${label}]에서 보내는 문자입니다. 호칭·머리말·마무리는 인사말 탭과 같고, 아래 칸이 본문 자리에 들어갑니다. 보내기 전에 고객마다 고칠 수 있습니다.</p>
+      <div class="chips" style="margin-top:10px">${chipBtns(CHIP_WHO, `'t_${f}'`)}</div>
+      <textarea id="t_${f}" class="tbox" style="min-height:130px" placeholder="${ph}" oninput="tplPreview()">${esc(t[f] ?? '')}</textarea>
+      ${f==='pre' ? `<label style="margin-top:14px">함께 보낼 사진</label>
+      <div class="photos" id="t_photos"></div>
+      <button class="btn" style="width:100%;margin-top:10px" onclick="addPhotos()">🖼 사진 추가 (여러 장 고르기)</button>
+      <p class="note" style="margin:6px 0 0">[사전안내]를 보내면 이 사진들이 문구와 함께 문자 앱에 붙어 열립니다(멀티메시지). 사진은 이 휴대폰 앱 안에만 저장됩니다.${window.Android && Android.pickPhotos ? '' : ' 아이폰(웹판)은 사진을 붙일 수 없어 문자 앱에서 직접 붙여 주세요.'}</p>` : ''}
+      <div class="card" style="margin-top:10px"><div class="meta" style="margin-bottom:8px">${label} 미리보기 (예: 홍길동)</div><div class="preview" id="t_${f}prev"></div><div class="count" id="t_${f}cnt"></div></div>
+    </div>`).join('') : ''}
     <button class="btn primary" style="width:100%" onclick="saveTpl()">저장</button>
     ${grp && own ? `<button class="btn" style="width:100%;margin-top:10px" onclick="resetTpl()">기본 문구로 되돌리기</button>` : ''}`;
   window._lastTa = 't_head';
   window._hon = t.hon;
   pickHon(t.hon);
-  tplTab(key==='ba' ? 'g' : window._tplTabKey===key && window._tplTab || 'g');   // 보장분석(2.2.0)은 약속안내 탭이 없다   // 같은 문구로 돌아오면 보던 탭 그대로 (리쿠르팅은 탭 이름이 접수 / 약속, 2.0.4)
+  const lastTab = window._tplTabKey===key && window._tplTab || 'g';
+  tplTab(key==='ba' ? 'g' : isMsgKind(key) !== 'spd'.includes(lastTab) && lastTab!=='g' ? 'g' : lastTab);   // 2.4.0: 상생·커리어랩은 g·s·p·d 탭만   // 보장분석(2.2.0)은 약속안내 탭이 없다   // 같은 문구로 돌아오면 보던 탭 그대로 (리쿠르팅은 탭 이름이 접수 / 약속, 2.0.4)
 }
 function tplTab(x){
   window._tplTab = x; window._tplTabKey = window._tplKey;
-  ['g','a','r'].forEach(k=>{ document.getElementById('tab_'+k).classList.toggle('on', k===x); document.getElementById('pane_'+k).classList.toggle('hidden', k!==x); });
+  ['g','a','r','s','p','d'].forEach(k=>{ const tb = document.getElementById('tab_'+k), pn = document.getElementById('pane_'+k);
+    if(tb) tb.classList.toggle('on', k===x); if(pn) pn.classList.toggle('hidden', k!==x); });
+  if(x==='p') drawPhotos();   // 2.4.0 사전안내 사진
 }
-function readTpl(){ const g = id => document.getElementById(id).value; return {hon:window._hon, head:g('t_head').trim(), body:g('t_body'), tail:g('t_tail'), appt:g('t_appt'), re:g('t_re')}; }
+function readTpl(){ const g = id => document.getElementById(id).value; const t = {hon:window._hon, head:g('t_head').trim(), body:g('t_body'), tail:g('t_tail'), appt:g('t_appt'), re:g('t_re')};
+  ['sv','pre','day'].forEach(f=>{ if(document.getElementById('t_'+f)) t[f] = g('t_'+f); });   // 2.4.0 상생 · 커리어랩
+  return t; }
 // {날짜} 등 단추: 약속 칸의 커서 자리에 넣는다
 function insAppt(x, id){
   const a = document.getElementById(id || 't_appt'), s = a.selectionStart ?? a.value.length, e = a.selectionEnd ?? s;
@@ -1341,6 +1414,10 @@ function tplPreview(){
   const r = composeTpl({...t, body:t.re}, '홍길동');   // 2.3.6 재접촉
   document.getElementById('t_rprev').textContent = r;
   document.getElementById('t_rcnt').textContent = r.length + '자' + (r.length>45 ? ' · 길어서 문자 앱이 장문(LMS)으로 보냅니다' : '');
+  ['sv','pre','day'].forEach(f=>{ if(!document.getElementById('t_'+f)) return;   // 2.4.0 설문링크 · 사전안내 · 당일안내
+    const m = composeTpl({...t, body:t[f]}, '홍길동');
+    document.getElementById('t_'+f+'prev').textContent = m;
+    document.getElementById('t_'+f+'cnt').textContent = m.length + '자' + (m.length>45 ? ' · 길어서 문자 앱이 장문(LMS)으로 보냅니다' : ''); });
   document.getElementById('t_prev').textContent = s;
   document.getElementById('t_cnt').textContent = s.length + '자' + (s.length>45 ? ' · 길어서 문자 앱이 장문(LMS)으로 보냅니다' : '');
 }
@@ -1362,6 +1439,9 @@ function addForm(kind, month){
       <button class="btn seg" id="k_tr" onclick="pickKind('tr')">이관</button>
       <button class="btn seg" id="k_vu" onclick="pickKind('vu')">밸류업</button>
       <button class="btn seg" id="k_rc" onclick="pickKind('rc')">리쿠르팅</button></div>
+    <div class="row" style="margin-top:8px">   <!-- 2.4.0 -->
+      <button class="btn seg" id="k_ss" onclick="pickKind('ss')">상생</button>
+      <button class="btn seg" id="k_cl" onclick="pickKind('cl')">커리어랩</button></div>
     <label>월 (유입된 달)</label><input class="search" id="f_month" type="month" value="${esc(month)}">
     <label id="l_group">분류 <span class="meta" style="font-weight:400" id="l_group_note">(밸류업만: 있는 분류를 고르거나 새로 적기)</span></label>
     <div class="cschips hidden" id="rc_groups"></div>
@@ -1376,12 +1456,13 @@ function addForm(kind, month){
 // 분류: 밸류업은 고르거나 적기, 리쿠르팅은 단추 + 직접 입력, 이관은 본사관심 / 해촉FC 단추만 (2.0.7)
 function pickKind(k){
   const was = window._fKind;
-  window._fKind = k; ['tr','vu','rc'].forEach(x=>document.getElementById('k_'+x).classList.toggle('on', x===k));
+  window._fKind = k; ['tr','vu','rc','ss','cl'].forEach(x=>document.getElementById('k_'+x).classList.toggle('on', x===k));
   const g = document.getElementById('f_group'), tr = k==='tr', rc = k==='rc', list = chipGroups(k);
   g.disabled = tr; if(was && was!==k) g.value = '';   // 이관은 단추로만 (칸은 고른 값만 보여 줌)
   g.placeholder = tr ? '위에서 고르기' : rc ? '직접 입력 (예: 지인소개)' : '고르거나 적기';
   if(list) g.removeAttribute('list'); else g.setAttribute('list', 'groups');   // 리쿠르팅·이관은 밸류업 분류 목록을 띄우지 않는다
-  document.getElementById('l_group_note').textContent = rc ? '(리쿠 · DB · 상생 · 잡사 중 고르거나 직접 입력)' : tr ? '(본사관심 · 해촉FC 중 고르기)' : '(밸류업: 있는 분류를 고르거나 새로 적기)';
+  document.getElementById('l_group_note').textContent = rc ? '(리쿠 · DB · 상생 · 잡사 중 고르거나 직접 입력)' : tr ? '(본사관심 · 해촉FC 중 고르기)' : isMsgKind(k) ? '(선택: 예) 12월 세미나 — 같은 이름끼리 묶여 보입니다)' : '(밸류업: 있는 분류를 고르거나 새로 적기)';
+  if(isMsgKind(k)) g.removeAttribute('list');
   const box = document.getElementById('rc_groups');
   box.innerHTML = list ? list.map(x=>`<button onclick="pickRcGroup('${x}')">${x}</button>`).join('') + (rc ? `<button onclick="pickRcGroup('')">직접 입력</button>` : '') : '';
   box.classList.toggle('hidden', !list);
@@ -1416,7 +1497,7 @@ function importList(){
 function downloadForm(){ if(window.Android && Android.saveForm) Android.saveForm(); else toast('휴대폰 앱에서만 받을 수 있습니다'); }
 // 성격 칸의 '그룹1'~'그룹10' → 1~10 (아니면 0)
 function groupNo(s){ const m = String(s||'').replace(/\s/g,'').match(/^그룹(\d{1,2})$/); const n = m ? +m[1] : 0; return n>=1 && n<=GROUP_MAX ? n : 0; }
-function kindOf(s){ s=String(s||''); if(/이관/.test(s)) return 'tr'; if(/리쿠|리크루|recruit/i.test(s)) return 'rc'; if(/밸류|벨류|value|퍼미션/i.test(s)) return 'vu'; return ''; }
+function kindOf(s){ s=String(s||''); if(/이관/.test(s)) return 'tr'; if(/상생/.test(s)) return 'ss'; if(/커리어/.test(s)) return 'cl'; /* 2.4.0 */ if(/리쿠|리크루|recruit/i.test(s)) return 'rc'; if(/밸류|벨류|value|퍼미션/i.test(s)) return 'vu'; return ''; }
 function normPhone(s){ let d=String(s||'').replace(/\D/g,''); if(d.startsWith('82')) d='0'+d.slice(2); if(d.length===10 && d.startsWith('10')) d='0'+d; return d; }
 window.onImportError = e => toast('파일을 읽지 못했습니다: '+e);
 window.onImported = function(rows){
