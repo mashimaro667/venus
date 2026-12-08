@@ -14,7 +14,7 @@
 <meta name="theme-color" content="#7a1350">
 <meta name="format-detection" content="telephone=no">
 <meta name="robots" content="noindex, nofollow">
-<script src="web.js?v=2.4.0"></script>
+<script src="web.js?v=2.5.0"></script>
 <style>
 /* 화면 모드: html 의 data-theme (light/dark) 로 바꾼다. 자동이면 휴대폰 설정을 따른다 (applyTheme) */
 :root{--bg:#f4f5f8;--card:#fff;--text:#1d2230;--sub:#6b7280;--line:#e5e7eb;--accent:#3b4a8c;--link:#3b4a8c;--accent2:#c08a2e;--ok:#1f8a4c;--tr:#3b4a8c;--vu:#b2721f;--rc:#2a8a74;--call:#2e9d5b;--miss:#c4483b;color-scheme:light}
@@ -34,7 +34,7 @@ main{padding:16px;max-width:760px;margin:0 auto}
 .kinds{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .kind{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 16px;text-align:left;color:var(--text);font-size:20px;font-weight:700}
 .kind small{display:block;font-size:15px;font-weight:400;color:var(--sub);margin-top:8px}
-.kind.tr{border-top:5px solid var(--tr)} .kind.vu{border-top:5px solid var(--vu)} .kind.rc{border-top:5px solid var(--rc)} .kind.ss{border-top:5px solid #b4457a} .kind.cl{border-top:5px solid #6a4fb8}   /* 2.4.0 상생 · 커리어랩 */
+.kind.tr{border-top:5px solid var(--tr)} .kind.vu{border-top:5px solid var(--vu)} .kind.rc{border-top:5px solid var(--rc)} .kind.ss{border-top:5px solid #b4457a} .kind.cl{border-top:5px solid #6a4fb8} .kind.ot{border-top:5px solid #2f7fa8} .kind.ts{border-top:5px solid #d07a2a} .kind.js{border-top:5px solid #3a9a6a}   /* 2.5.0 타이관 · 태신 · 자생 */   /* 2.4.0 상생 · 커리어랩 */
 .kinds.three{grid-template-columns:1fr 1fr 1fr;gap:8px} .kinds.three .kind{padding:20px 6px;font-size:18px}   /* 2.0.1 고객관리: 이관고객 · 밸류업 · 리쿠르팅 */
 .row{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
 .btn{flex:1;min-width:140px;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:12px;padding:14px;font-size:16px}
@@ -88,7 +88,7 @@ ul.pickl li{padding:11px 12px;gap:10px} ul.pickl li input{width:22px;height:22px
 .meta{color:var(--sub);font-size:15px}
 .preview{white-space:pre-wrap;line-height:1.6;font-size:16px}
 .tag{display:inline-block;font-size:13px;padding:2px 8px;border-radius:999px;color:#fff;margin-left:6px;vertical-align:middle}
-.tag.tr{background:var(--tr)} .tag.vu{background:var(--vu)} .tag.rc{background:var(--rc)} .tag.ss{background:#b4457a} .tag.cl{background:#6a4fb8}
+.tag.tr{background:var(--tr)} .tag.vu{background:var(--vu)} .tag.rc{background:var(--rc)} .tag.ss{background:#b4457a} .tag.cl{background:#6a4fb8} .tag.ot{background:#2f7fa8} .tag.ts{background:#d07a2a} .tag.js{background:#3a9a6a}
 .btn.sv{background:#2f7fb8;border-color:#2f7fb8} .btn.pre{background:#b4457a;border-color:#b4457a} .btn.day{background:#6a4fb8;border-color:#6a4fb8}   /* 2.4.0 설문링크 · 사전안내 · 당일안내 */
 .photos{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px} .photos .ph{position:relative;width:86px;height:86px;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
 .photos .ph img{width:100%;height:100%;object-fit:cover} .photos .ph button{position:absolute;top:2px;right:2px;border:0;border-radius:50%;width:24px;height:24px;background:rgba(0,0,0,.6);color:#fff;font-size:14px;line-height:24px;padding:0}
@@ -192,10 +192,10 @@ header h1,.back{color:#ffe28a}
 
 <script>
 // ---------- 저장 (휴대폰 안 앱 데이터) ----------
-const KINDS = {tr:'이관고객', vu:'밸류업', rc:'리쿠르팅', ss:'상생', cl:'커리어랩'};
+const KINDS = {tr:'이관', ot:'타이관', vu:'밸류업', ts:'태신', ss:'상생', js:'자생', cl:'커리어랩', rc:'리쿠르팅'};   // 2.5.0 (2026-12-08 지시): 타이관(이관과 같은 기록) · 태신 · 자생(상생과 같은 기록) 추가
 // 상생 · 커리어랩 (2.4.0, 2026-12-03 지시): 문자 보내기 · 전화 걸기, 기록은 부재중 · 통화완료 · 설문링크 · 사전안내 · 당일안내.
 // 설문링크·사전안내·당일안내는 문자로 보내고 문구는 [문자 문구]에서 따로 고친다. 사전안내는 미리 올려 둔 사진을 함께 보낸다 (안드로이드 앱만)
-const MSG_KINDS = ['ss','cl'];
+const MSG_KINDS = ['ss','cl','ts','js'];
 const isMsgKind = k => MSG_KINDS.includes(k);
 // 리쿠르팅 (2.0.1, 2026-10-13 지시): 분류 = 리쿠 / DB / 상생 / 잡사 / 직접 입력. 연락처 이름 끝에는 '이관·밸류업' 대신 이 분류가 붙는다
 const RC_GROUPS = ['리쿠','DB','상생','잡사'];
@@ -218,6 +218,11 @@ const DEFAULT_TPL = {
   tr:  {hon:'님', head:'안녕하세요.', body:'(이관고객님께 드릴 내용을 [문자 문구]에서 적어 주세요)', tail:'', appt:'{날짜} {시간}에 {장소}에서 뵙겠습니다.', re:DEFAULT_RE},
   vu:  {hon:'님', head:'안녕하세요.', body:'(밸류업 고객님께 드릴 내용을 [문자 문구]에서 적어 주세요)', tail:'', appt:'{날짜} {시간}에 {장소}에서 뵙겠습니다.', re:DEFAULT_RE},
   rc:  {hon:'님', head:'안녕하세요.', body:'(리쿠르팅 대상께 드릴 내용을 [문자 문구]에서 적어 주세요)', tail:'', appt:'{날짜} {시간}에 {면접관}과 면접이 있습니다.', re:DEFAULT_RE},
+  ot:  {hon:'님', head:'안녕하세요.', body:'(타이관 고객님께 드릴 내용을 [문자 문구]에서 적어 주세요)', tail:'', appt:'{날짜} {시간}에 {장소}에서 뵙겠습니다.', re:DEFAULT_RE},
+  ts:  {hon:'님', head:'안녕하세요.', body:'(태신 대상께 드릴 내용을 [문자 문구]에서 적어 주세요)', tail:'', appt:'', re:DEFAULT_RE,
+        sv:'아래 설문에 응답 부탁드립니다.\n(설문 링크)', pre:'(사전안내 문구를 [문자 문구]에서 적어 주세요)', day:'(당일안내 문구를 [문자 문구]에서 적어 주세요)'},
+  js:  {hon:'님', head:'안녕하세요.', body:'(자생 대상께 드릴 내용을 [문자 문구]에서 적어 주세요)', tail:'', appt:'', re:DEFAULT_RE,
+        sv:'아래 설문에 응답 부탁드립니다.\n(설문 링크)', pre:'(사전안내 문구를 [문자 문구]에서 적어 주세요)', day:'(당일안내 문구를 [문자 문구]에서 적어 주세요)'},
   ss:  {hon:'님', head:'안녕하세요.', body:'(상생 대상께 드릴 내용을 [문자 문구]에서 적어 주세요)', tail:'', appt:'', re:DEFAULT_RE,
         sv:'아래 설문에 응답 부탁드립니다.\n(설문 링크)', pre:'(사전안내 문구를 [문자 문구]에서 적어 주세요)', day:'(당일안내 문구를 [문자 문구]에서 적어 주세요)'},
   cl:  {hon:'님', head:'안녕하세요.', body:'(커리어랩 대상께 드릴 내용을 [문자 문구]에서 적어 주세요)', tail:'', appt:'', re:DEFAULT_RE,
@@ -604,11 +609,14 @@ function home(){
   $v().innerHTML = `
     <div class="mefield">${meField('name','내 이름')}${meField('title','내 직책')}</div>
     <div class="kinds home" style="margin-top:14px">   <!-- 2.3.0: 한 줄에 두 개 — 이관고객 · 밸류업 / 리쿠르팅 (지시) -->
-      <button class="kind tr" onclick="show(()=>list('tr'))">이관고객<small>${n('tr')}명</small></button>
-      <button class="kind vu" onclick="show(()=>list('vu'))">밸류업<small>${n('vu')}명</small></button>
-      <button class="kind rc" onclick="show(()=>list('rc'))">리쿠르팅<small>${n('rc')}명</small></button>
-      <button class="kind ss" onclick="show(()=>list('ss'))">상생<small>${n('ss')}명</small></button>
-      <button class="kind cl" onclick="show(()=>list('cl'))">커리어랩<small>${n('cl')}명</small></button>
+      <button class="kind tr" onclick="show(()=>list('tr'))">${KINDS.tr}<small>${n('tr')}명</small></button>
+      <button class="kind ot" onclick="show(()=>list('ot'))">${KINDS.ot}<small>${n('ot')}명</small></button>
+      <button class="kind vu" onclick="show(()=>list('vu'))">${KINDS.vu}<small>${n('vu')}명</small></button>
+      <button class="kind ts" onclick="show(()=>list('ts'))">${KINDS.ts}<small>${n('ts')}명</small></button>
+      <button class="kind ss" onclick="show(()=>list('ss'))">${KINDS.ss}<small>${n('ss')}명</small></button>
+      <button class="kind js" onclick="show(()=>list('js'))">${KINDS.js}<small>${n('js')}명</small></button>
+      <button class="kind cl" onclick="show(()=>list('cl'))">${KINDS.cl}<small>${n('cl')}명</small></button>
+      <button class="kind rc" onclick="show(()=>list('rc'))">${KINDS.rc}<small>${n('rc')}명</small></button>
     </div>
     <div class="homebar">
       <button class="btn" onclick="show(()=>addForm())">고객 직접 추가</button>
@@ -1112,7 +1120,7 @@ function cfPart(k, c){
   if(k==='name') return c.name || '';
   if(k==='year') return c.year ? String(c.year).slice(2) : '';
   if(k==='region') return c.region || '';
-  if(k==='kind') return c.kind==='ss' ? '상생' : c.kind==='cl' ? '커리어랩' : c.kind==='ba' ? '보장분석' : c.kind==='tr' ? '이관' : c.kind==='rc' ? (groupOf(c) || '리쿠르팅') : '밸류업';   // 2.0.1: 리쿠르팅은 분류(리쿠/DB/상생/잡사/직접 입력)
+  if(k==='kind') return ['ot','ts','js'].includes(c.kind) ? KINDS[c.kind] : c.kind==='ss' ? '상생' : c.kind==='cl' ? '커리어랩' : c.kind==='ba' ? '보장분석' : c.kind==='tr' ? '이관' : c.kind==='rc' ? (groupOf(c) || '리쿠르팅') : '밸류업';   // 2.0.1: 리쿠르팅은 분류(리쿠/DB/상생/잡사/직접 입력)
   return '';
 }
 function buildContactName(slots, c){
@@ -1163,7 +1171,7 @@ function cfPreview(){ const f = window._cf; document.getElementById('cf_prev').t
 function saveCf(){ contactFmt = {mode:window._cf.mode, slots:[...window._cf.slots]}; save('contactFmt', contactFmt); toast('연락처 이름 양식을 저장했습니다'); goBack(); }
 function contactNotes(c){
   const x = String(monthOf(c)).match(/^(\d{4})-(\d{1,2})$/);
-  return [x?`유입월: ${x[1]}년 ${+x[2]}월`:'', c.kind!=='rc' && groupOf(c)?`구분: ${groupOf(c)}`:'', c.kind==='rc'?'구분: 리쿠르팅':'', isMsgKind(c.kind)?'구분: '+KINDS[c.kind]:'', c.kind==='ba'?'구분: 광고DB 보장분석':''].filter(Boolean).join('\n');
+  return [x?`유입월: ${x[1]}년 ${+x[2]}월`:'', c.kind!=='rc' && groupOf(c)?`구분: ${groupOf(c)}`:'', c.kind==='rc'?'구분: 리쿠르팅':'', c.kind==='ot'?'구분: 타이관':'', isMsgKind(c.kind)?'구분: '+KINDS[c.kind]:'', c.kind==='ba'?'구분: 광고DB 보장분석':''].filter(Boolean).join('\n');
 }
 function saveContact(i){
   const c = customers[i];
@@ -1282,7 +1290,7 @@ function removeCustomer(i){
 }
 
 // ---------- 문자 문구 (1.4.0): 이관고객 / 밸류업(기본 + 분류별) → 호칭 · 머리말 · 본문 · 마무리 (+ 1.7.0 약속 칸) ----------
-function tplTitle(key){ return key==='ss' ? '상생 문자' : key==='cl' ? '커리어랩 문자' : key==='tr' ? '이관고객 문자' : key==='rc' ? '리쿠르팅 문자' : key==='ba' ? '보장분석 문자 (광고DB)' : key==='appt' ? '약속 문자' : key==='vu' ? '밸류업 기본 문자' : '밸류업 · ' + key.slice(3); }
+function tplTitle(key){ return ['ot','ts','js'].includes(key) ? KINDS[key]+' 문자' : key==='ss' ? '상생 문자' : key==='cl' ? '커리어랩 문자' : key==='tr' ? '이관고객 문자' : key==='rc' ? '리쿠르팅 문자' : key==='ba' ? '보장분석 문자 (광고DB)' : key==='appt' ? '약속 문자' : key==='vu' ? '밸류업 기본 문자' : '밸류업 · ' + key.slice(3); }
 const firstLine = key => composeText(key, '홍길동').split('\n')[0];
 function editLetters(){
   curRoute = ['letters'];
@@ -1290,11 +1298,14 @@ function editLetters(){
   $v().innerHTML = `
     <p class="note" style="margin-top:0">고칠 문자를 고르세요.</p>
     <div class="kinds home three">
-      <button class="kind tr" onclick="show(()=>editTpl('tr'))">이관고객</button>
-      <button class="kind vu" onclick="show(vuTpls)">밸류업고객</button>
-      <button class="kind rc" onclick="show(()=>editTpl('rc'))">리쿠르팅</button>
-      <button class="kind ss" onclick="show(()=>editTpl('ss'))">상생</button>
-      <button class="kind cl" onclick="show(()=>editTpl('cl'))">커리어랩</button>
+      <button class="kind tr" onclick="show(()=>editTpl('tr'))">${KINDS.tr}</button>
+      <button class="kind ot" onclick="show(()=>editTpl('ot'))">${KINDS.ot}</button>
+      <button class="kind vu" onclick="show(vuTpls)">밸류업</button>
+      <button class="kind ts" onclick="show(()=>editTpl('ts'))">${KINDS.ts}</button>
+      <button class="kind ss" onclick="show(()=>editTpl('ss'))">${KINDS.ss}</button>
+      <button class="kind js" onclick="show(()=>editTpl('js'))">${KINDS.js}</button>
+      <button class="kind cl" onclick="show(()=>editTpl('cl'))">${KINDS.cl}</button>
+      <button class="kind rc" onclick="show(()=>editTpl('rc'))">${KINDS.rc}</button>
     </div>
     ${window.noAd ? '' : `<button class="btn setbtn" style="border-top:5px solid var(--vu)" onclick="show(()=>editTpl('ba'))">광고DB · 보장분석 <small>신청자에게 보내는 첫 문자</small></button>`}
     <p class="note">문구마다 [인사말] / [약속안내] / [재접촉] 탭이 있습니다${window.noAd ? '' : ' (보장분석은 인사말만)'}. 날짜·시간·장소는 약속안내 탭에서 정하고, [약속] 화면에서 고객마다 다시 고칠 수 있습니다.</p>`;
@@ -1436,12 +1447,9 @@ function addForm(kind, month){
   $v().innerHTML = `
     <label>구분</label>
     <div class="row" style="margin-top:0">
-      <button class="btn seg" id="k_tr" onclick="pickKind('tr')">이관</button>
-      <button class="btn seg" id="k_vu" onclick="pickKind('vu')">밸류업</button>
-      <button class="btn seg" id="k_rc" onclick="pickKind('rc')">리쿠르팅</button></div>
-    <div class="row" style="margin-top:8px">   <!-- 2.4.0 -->
-      <button class="btn seg" id="k_ss" onclick="pickKind('ss')">상생</button>
-      <button class="btn seg" id="k_cl" onclick="pickKind('cl')">커리어랩</button></div>
+      <button class="btn seg" id="k_tr" onclick="pickKind('tr')">${KINDS.tr}</button><button class="btn seg" id="k_ot" onclick="pickKind('ot')">${KINDS.ot}</button><button class="btn seg" id="k_vu" onclick="pickKind('vu')">${KINDS.vu}</button><button class="btn seg" id="k_ts" onclick="pickKind('ts')">${KINDS.ts}</button></div>
+    <div class="row" style="margin-top:8px">   <!-- 2.5.0 -->
+      <button class="btn seg" id="k_ss" onclick="pickKind('ss')">${KINDS.ss}</button><button class="btn seg" id="k_js" onclick="pickKind('js')">${KINDS.js}</button><button class="btn seg" id="k_cl" onclick="pickKind('cl')">${KINDS.cl}</button><button class="btn seg" id="k_rc" onclick="pickKind('rc')">${KINDS.rc}</button></div>
     <label>월 (유입된 달)</label><input class="search" id="f_month" type="month" value="${esc(month)}">
     <label id="l_group">분류 <span class="meta" style="font-weight:400" id="l_group_note">(밸류업만: 있는 분류를 고르거나 새로 적기)</span></label>
     <div class="cschips hidden" id="rc_groups"></div>
@@ -1456,7 +1464,7 @@ function addForm(kind, month){
 // 분류: 밸류업은 고르거나 적기, 리쿠르팅은 단추 + 직접 입력, 이관은 본사관심 / 해촉FC 단추만 (2.0.7)
 function pickKind(k){
   const was = window._fKind;
-  window._fKind = k; ['tr','vu','rc','ss','cl'].forEach(x=>document.getElementById('k_'+x).classList.toggle('on', x===k));
+  window._fKind = k; Object.keys(KINDS).forEach(x=>document.getElementById('k_'+x).classList.toggle('on', x===k));
   const g = document.getElementById('f_group'), tr = k==='tr', rc = k==='rc', list = chipGroups(k);
   g.disabled = tr; if(was && was!==k) g.value = '';   // 이관은 단추로만 (칸은 고른 값만 보여 줌)
   g.placeholder = tr ? '위에서 고르기' : rc ? '직접 입력 (예: 지인소개)' : '고르거나 적기';
@@ -1497,7 +1505,7 @@ function importList(){
 function downloadForm(){ if(window.Android && Android.saveForm) Android.saveForm(); else toast('휴대폰 앱에서만 받을 수 있습니다'); }
 // 성격 칸의 '그룹1'~'그룹10' → 1~10 (아니면 0)
 function groupNo(s){ const m = String(s||'').replace(/\s/g,'').match(/^그룹(\d{1,2})$/); const n = m ? +m[1] : 0; return n>=1 && n<=GROUP_MAX ? n : 0; }
-function kindOf(s){ s=String(s||''); if(/이관/.test(s)) return 'tr'; if(/상생/.test(s)) return 'ss'; if(/커리어/.test(s)) return 'cl'; /* 2.4.0 */ if(/리쿠|리크루|recruit/i.test(s)) return 'rc'; if(/밸류|벨류|value|퍼미션/i.test(s)) return 'vu'; return ''; }
+function kindOf(s){ s=String(s||''); if(/타\s*이관/.test(s)) return 'ot'; if(/태신/.test(s)) return 'ts'; if(/자생/.test(s)) return 'js'; /* 2.5.0 */ if(/이관/.test(s)) return 'tr'; if(/상생/.test(s)) return 'ss'; if(/커리어/.test(s)) return 'cl'; /* 2.4.0 */ if(/리쿠|리크루|recruit/i.test(s)) return 'rc'; if(/밸류|벨류|value|퍼미션/i.test(s)) return 'vu'; return ''; }
 function normPhone(s){ let d=String(s||'').replace(/\D/g,''); if(d.startsWith('82')) d='0'+d.slice(2); if(d.length===10 && d.startsWith('10')) d='0'+d; return d; }
 window.onImportError = e => toast('파일을 읽지 못했습니다: '+e);
 window.onImported = function(rows){
