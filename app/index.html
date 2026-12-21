@@ -14,7 +14,7 @@
 <meta name="theme-color" content="#7a1350">
 <meta name="format-detection" content="telephone=no">
 <meta name="robots" content="noindex, nofollow">
-<script src="web.js?v=2.7.0"></script>
+<script src="web.js?v=2.7.1"></script>
 <style>
 /* 화면 모드: html 의 data-theme (light/dark) 로 바꾼다. 자동이면 휴대폰 설정을 따른다 (applyTheme) */
 :root{--bg:#f4f5f8;--card:#fff;--text:#1d2230;--sub:#6b7280;--line:#e5e7eb;--accent:#3b4a8c;--link:#3b4a8c;--accent2:#c08a2e;--ok:#1f8a4c;--tr:#3b4a8c;--vu:#b2721f;--rc:#2a8a74;--call:#2e9d5b;--miss:#c4483b;color-scheme:light}
@@ -204,6 +204,16 @@ const KIND_BASE = [
 const KIND_COLORS = ['#2f7fa8','#d07a2a','#3a9a6a','#b4457a','#6a4fb8','#c0392b','#16a085','#8e6c3a','#7a8597'];
 let kindCfg = load('kindCfg', null) || KIND_BASE.map(x=>({...x}));
 KIND_BASE.forEach(b=>{ if(!kindCfg.some(x=>x.k===b.k)) kindCfg.push({...b, hide:1}); });
+// 2.7.1 (2026-12-21 지시: '기존 항목을 지웠던데 앞으로 업데이트하더라도 기존 있는걸 지우지는 말고, 예전것 복구'):
+// 2.6.0 이전부터 쓰던 휴대폰(고객이나 문구가 있음)은 2.6.0이 숨긴 예전 칸(리쿠르팅·상생·커리어랩·태신·자생)을 한 번 다시 보이게 한다
+// 규칙: 앞으로 업데이트는 이미 쓰던 칸·고객·문구·기록을 지우거나 숨기지 않는다 (새 기본값은 처음 쓰는 휴대폰에만)
+try{
+  if(!localStorage.getItem('kindRestore271')){
+    const used = (JSON.parse(localStorage.getItem('customers')||'[]')||[]).length > 0 || !!localStorage.getItem('letters');
+    if(used){ kindCfg.forEach(x=>{ if(KIND_BASE.some(b=>b.k===x.k)) delete x.hide; }); localStorage.setItem('kindCfg', JSON.stringify(kindCfg)); }
+    localStorage.setItem('kindRestore271', '1');
+  }
+}catch(e){}
 const KINDS = {};
 const visKinds = () => kindCfg.filter(x=>!x.hide);
 const modeOf = k => (kindCfg.find(x=>x.k===k)||{}).mode;
